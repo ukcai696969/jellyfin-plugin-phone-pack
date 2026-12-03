@@ -2,7 +2,7 @@
 name: "Phone Pack"
 guid: "9418178f-3c52-4c76-917e-67b44d23810e"
 version: "1.0.0.0"
-targetAbi: "12.0.0.0"
+targetAbi: "12.4.0.0"
 framework: "net10.0"
 overview: "Pre-transcode the next unwatched episodes to 720p for your phone, ready to download — and auto-delete them once watched."
 description: >

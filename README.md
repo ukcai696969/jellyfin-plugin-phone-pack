@@ -24,8 +24,11 @@ auto-deletes the phone copies once you've watched them.
 ## Install
 
 1. Build it (see below) or grab the release zip.
-2. Copy `Jellyfin.Plugin.PhonePack.dll` into your Jellyfin plugins folder,
-   e.g. `<jellyfin-data>/plugins/PhonePack/` (create the folder if needed).
+2. Copy `Jellyfin.Plugin.PhonePack.dll` **and** `meta.json` into your Jellyfin plugins folder,
+   e.g. `<jellyfin-data>/plugins/PhonePack_1.0.0.0/` (create the folder if needed).
+   The folder name must include the version (`_1.0.0.0`); that is the layout
+   Jellyfin's plugin loader expects, and the plugin will not load without a
+   valid `meta.json` next to the DLL.
 3. Restart Jellyfin. The plugin appears under **Dashboard → Plugins** as
    **Phone Pack**.
 
