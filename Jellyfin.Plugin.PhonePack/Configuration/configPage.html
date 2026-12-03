@@ -1,0 +1,87 @@
+<div id="PhonePackConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <form id="PhonePackConfigForm">
+                <div class="sectionTitleContainer flex align-items-center">
+                    <h2 class="sectionTitle">Phone Pack</h2>
+                </div>
+                <div class="verticalSection">
+                    <p>Pre-transcodes the next unwatched episodes to a phone-friendly size so they are ready to download. Packed files live in the pack storage folder and are listed via the Phone Pack API. Turn on auto-delete and watched packs are removed for you.</p>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="TargetHeight">Target height (px)</label>
+                        <input id="TargetHeight" name="TargetHeight" type="number" is="emby-input" min="360" max="1080" step="120" />
+                        <div class="fieldDescription">720 = 720p. Lower is smaller and faster; higher keeps more detail.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="VideoBitrateKbps">Video bitrate (kbps)</label>
+                        <input id="VideoBitrateKbps" name="VideoBitrateKbps" type="number" is="emby-input" min="500" max="8000" step="100" />
+                        <div class="fieldDescription">2500 kbps is a good balance for 720p on a phone.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="MaxItemsPerPack">Max episodes per pack</label>
+                        <input id="MaxItemsPerPack" name="MaxItemsPerPack" type="number" is="emby-input" min="1" max="20" step="1" />
+                        <div class="fieldDescription">How many unwatched episodes one "Pack for tonight" run prepares.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="PackStoragePath">Pack storage folder</label>
+                        <input id="PackStoragePath" name="PackStoragePath" type="text" is="emby-input" />
+                        <div class="fieldDescription">Leave empty to use Jellyfin's data folder (phone-pack subfolder). The folder must be writable by the Jellyfin server.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="UserId">User ID to pack for</label>
+                        <input id="UserId" name="UserId" type="text" is="emby-input" />
+                        <div class="fieldDescription">Leave empty to pack for the first user on the server (fine for a solo setup). Find a user ID under Dashboard &gt; Users.</div>
+                    </div>
+
+                    <label class="checkboxContainer">
+                        <input id="AutoDeleteWatched" name="AutoDeleteWatched" type="checkbox" is="emby-checkbox" />
+                        <span>Auto-delete watched packs</span>
+                    </label>
+                    <div class="fieldDescription">When on, packed files are deleted once the episode or movie is marked as watched (checked hourly).</div>
+                </div>
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        var PhonePackConfig = { pluginUniqueId: '9418178f-3c52-4c76-917e-67b44d23810e' };
+
+        document.querySelector('#PhonePackConfigPage').addEventListener('pageshow', function () {
+            Dashboard.showLoadingMsg();
+            ApiClient.getPluginConfiguration(PhonePackConfig.pluginUniqueId).then(function (config) {
+                document.querySelector('#TargetHeight').value = config.TargetHeight;
+                document.querySelector('#VideoBitrateKbps').value = config.VideoBitrateKbps;
+                document.querySelector('#MaxItemsPerPack').value = config.MaxItemsPerPack;
+                document.querySelector('#PackStoragePath').value = config.PackStoragePath || '';
+                document.querySelector('#UserId').value = config.UserId || '';
+                document.querySelector('#AutoDeleteWatched').checked = config.AutoDeleteWatched;
+                Dashboard.hideLoadingMsg();
+            });
+        });
+
+        document.querySelector('#PhonePackConfigForm').addEventListener('submit', function (e) {
+            Dashboard.showLoadingMsg();
+            ApiClient.getPluginConfiguration(PhonePackConfig.pluginUniqueId).then(function (config) {
+                config.TargetHeight = parseInt(document.querySelector('#TargetHeight').value, 10);
+                config.VideoBitrateKbps = parseInt(document.querySelector('#VideoBitrateKbps').value, 10);
+                config.MaxItemsPerPack = parseInt(document.querySelector('#MaxItemsPerPack').value, 10);
+                config.PackStoragePath = document.querySelector('#PackStoragePath').value;
+                config.UserId = document.querySelector('#UserId').value;
+                config.AutoDeleteWatched = document.querySelector('#AutoDeleteWatched').checked;
+                ApiClient.updatePluginConfiguration(PhonePackConfig.pluginUniqueId, config).then(function (result) {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                });
+            });
+
+            e.preventDefault();
+            return false;
+        });
+    </script>
+</div>
